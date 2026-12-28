@@ -1,0 +1,15 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Desktop from "./Desktop.astro";
+import type { Locale } from "../data/portfolio";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<Layout locale={locale}>
+  <Desktop locale={locale} />
+</Layout>

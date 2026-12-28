@@ -1,4 +1,4 @@
-export default function LoadingScreen() {
+export default function LoadingScreen({ label }: { label: string }) {
   return (
     <div
       style={{
@@ -36,7 +36,7 @@ export default function LoadingScreen() {
           height: 32,
         }}
       >
-        Loading
+        {label}
         <span id="dotone">.</span>
         <span id="dottwo">.</span>
         <span id="dotthree">.</span>
@@ -55,6 +55,9 @@ export default function LoadingScreen() {
         #dotthree {
           animation: blink 1s infinite;
           animation-delay: 0.5s;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          #dotone, #dottwo, #dotthree { animation: none; }
         }
         @keyframes blink {
           0% { opacity: 0; }

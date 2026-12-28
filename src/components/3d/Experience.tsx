@@ -7,103 +7,69 @@ import {
 } from "@react-three/drei";
 import MacBook from "./MacBookModel2.tsx";
 import { useState } from "react";
-import { Perf } from "r3f-perf";
-import { useHash } from "../../hooks/useHash";
-import { useControls } from "leva";
 import { useCameraController } from "../../hooks/useCameraControler";
+import type { Settings } from "./settings";
+import type { Locale } from "../../data/portfolio";
 
-export default function Experience() {
-  const isDebug = useHash("debug");
-  const [isScreenHovered, setIsScreenHovered] = useState(false);
-  const [isScreenZoomed, setIsScreenZoomed] = useState(false);
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
+
+export interface ExperienceProps {
+  locale: Locale;
+  settings: Settings;
+  /** The camera is on the laptop's screen, by hover or by click. */
+  isFocused: boolean;
+  /** A click keeps the camera there after the pointer leaves. */
+  isZoomed: boolean;
+  onHoverChange: (isHovered: boolean) => void;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+}
+
+export default function Experience({
+  locale,
+  settings: { camera, text, background, screen, light },
+  isFocused,
+  isZoomed,
+  onHoverChange,
+  onZoomIn,
+  onZoomOut,
+}: ExperienceProps) {
   const [isLidOpened, setIsLidOpened] = useState(false);
 
-  // Debug controls organized in folders
-  const {
-    hoveredPosition: hoveredCameraPosition,
-    defaultPosition: defaultCameraPosition,
-    lookAtTarget: cameraLookAtTarget,
-  } = useControls("Camera", {
-    hoveredPosition: { value: [0.15, 1.4, 1.35], step: 0.05 },
-    defaultPosition: { value: [-3.5, -11, 4], step: 0.05 },
-    lookAtTarget: { value: [-0.05, 0.4, -1.4], step: 0.01 },
-  });
-
-  const {
-    position: textPosition,
-    rotationY: textRotationY,
-    fontSize: textFontSize,
-    color: textColor,
-  } = useControls("Text", {
-    position: { value: [2.2, -0.5, -0.3], step: 0.1 },
-    rotationY: { value: -1.45, min: -Math.PI, max: Math.PI, step: 0.01 },
-    fontSize: { value: 0.5, min: 0.1, max: 3, step: 0.1 },
-    color: { value: "#e0e1dd" },
-  });
-  const {
-    count: particleCount,
-    speed: particleSpeed,
-    opacity: particleOpacity,
-    color: particleColor,
-    size: particleSize,
-    scale: particleScale,
-    noise: particleNoise,
-  } = useControls("Background", {
-    count: { value: 100, min: 0, max: 1000, step: 1 },
-    speed: { value: 1, min: 0.1, max: 5, step: 0.1 },
-    opacity: { value: 0.8, min: 0, max: 1, step: 0.01 },
-    color: { value: "#e0e1dd" },
-    size: { value: 0.95, min: 0.01, max: 2, step: 0.01 },
-    scale: { value: [8, 4, 8], step: 0.01 },
-    noise: { value: 1, step: 0.01 },
-  });
-
-  const {
-    position: screenPosition,
-    rotationX: screenRotationX,
-    distanceFactor: screenDistanceFactor,
-  } = useControls("Screen", {
-    position: { value: [0.0, 1.53, -1.41], step: 0.01 },
-    rotationX: { value: -0.256, min: -Math.PI, max: Math.PI, step: 0.01 },
-    distanceFactor: { value: 1.2, min: 0.5, max: 3, step: 0.01 },
-  });
-
-  // Camera controller hook
   const { debouncedSetHover } = useCameraController({
-    hoveredCameraPosition,
-    defaultCameraPosition,
-    cameraLookAtTarget,
-    isScreenHovered: isScreenHovered || isScreenZoomed,
+    hoveredCameraPosition: camera.hoveredPosition,
+    defaultCameraPosition: camera.defaultPosition,
+    cameraLookAtTarget: camera.lookAtTarget,
+    isScreenHovered: isFocused,
   });
 
+  // Events inside the iframe never reach this page, so listen in its document.
   const handleScreenLoad = (event: React.SyntheticEvent<HTMLIFrameElement>) => {
-    event.currentTarget.contentDocument?.addEventListener(
-      "pointerdown",
-      () => setIsScreenZoomed(true),
-      { once: true },
-    );
+    const page = event.currentTarget.contentDocument;
+    page?.addEventListener("pointerdown", onZoomIn);
+    page?.addEventListener("keydown", (keyEvent) => {
+      // Escape closes read_me.txt first, when it's open.
+      if (keyEvent.key === "Escape" && !page.querySelector(":popover-open"))
+        onZoomOut();
+    });
   };
-
-  const { lightPosition, lightIntensity } = useControls("Light", {
-    lightPosition: { value: [5.3, 7.7, -5.3], step: 0.1 },
-    lightIntensity: { value: 4, min: 0, max: 100, step: 1 },
-  });
 
   return (
     <>
-      {isDebug && <Perf position="top-left" />}
       <Sparkles
-        count={particleCount}
-        speed={particleSpeed}
-        opacity={particleOpacity}
-        color={particleColor}
-        size={particleSize}
-        scale={particleScale}
-        noise={particleNoise}
+        count={background.count}
+        speed={prefersReducedMotion ? 0 : background.speed}
+        opacity={background.opacity}
+        color={background.color}
+        size={background.size}
+        scale={background.scale}
+        noise={background.noise}
       />
 
       <ambientLight intensity={5} />
-      <directionalLight position={lightPosition} intensity={lightIntensity} />
+      <directionalLight position={light.position} intensity={light.intensity} />
       <PresentationControls
         global
         rotation={[0.13, 0.1, 0]}
@@ -113,15 +79,16 @@ export default function Experience() {
         snap
       >
         <Float
-          floatIntensity={isScreenHovered ? 0.0 : 0.85}
-          rotationIntensity={isScreenHovered ? 0.0 : 0.4}
+          speed={prefersReducedMotion ? 0 : 1}
+          floatIntensity={isFocused ? 0.0 : 0.85}
+          rotationIntensity={isFocused ? 0.0 : 0.4}
         >
           <Text
-            font="./IndustryBold.otf"
-            color={textColor}
-            position={textPosition}
-            fontSize={textFontSize}
-            rotation-y={textRotationY}
+            font="/IndustryBold.otf"
+            color={text.color}
+            position={text.position}
+            fontSize={text.fontSize}
+            rotation-y={text.rotationY}
             maxWidth={2}
             lineHeight={0.9}
           >
@@ -141,28 +108,24 @@ export default function Experience() {
               transform
               wrapperClass="htmlScreen"
               zIndexRange={[10, 0]}
-              distanceFactor={screenDistanceFactor}
-              position={screenPosition}
-              rotation-x={screenRotationX}
+              distanceFactor={screen.distanceFactor}
+              position={screen.position}
+              rotation-x={screen.rotationX}
             >
               <iframe
                 title="Marcelo Schreiber Portfolio"
-                src="./en/html"
+                src={`/${locale}/html/`}
                 style={{
                   opacity: isLidOpened ? 1 : 0,
-                  animation: isLidOpened
+                  animation: isLidOpened && !prefersReducedMotion
                     ? "screenFadeIn 2200ms ease-out"
                     : "none",
                 }}
                 onLoad={handleScreenLoad}
-                onPointerEnter={() =>
-                  debouncedSetHover(true, setIsScreenHovered)
-                }
+                onPointerEnter={() => debouncedSetHover(true, onHoverChange)}
                 onPointerLeave={() =>
-                  !isScreenZoomed &&
-                  debouncedSetHover(false, setIsScreenHovered)
+                  !isZoomed && debouncedSetHover(false, onHoverChange)
                 }
-                onPointerDown={() => setIsScreenZoomed(true)}
               />
             </Html>
           </MacBook>

@@ -1,0 +1,638 @@
+---
+import HomeSection from "./HomeSection.astro";
+import ExperienceSection from "./ExperienceSection.astro";
+import WorkSection from "./WorkSection.astro";
+import AboutSection from "./AboutSection.astro";
+import ContactSection from "./ContactSection.astro";
+import {
+  copy as allCopy,
+  experience,
+  homePath,
+  me,
+  projects,
+  type Locale,
+} from "../data/portfolio";
+
+import {
+  ArrowLeft,
+  ArrowRight,
+  DotIcon,
+  Earth,
+  FileText,
+  Mail,
+  Maximize2,
+  Minus,
+  Plus,
+  Search,
+  Settings,
+  Wifi,
+  X,
+} from "@lucide/astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = allCopy[locale];
+const alternateLocale: Locale = locale === "pt" ? "en" : "pt";
+// Stay on the same kind of page: 3D to 3D, plain to plain.
+const alternatePath = /\/html\/?$/.test(Astro.url.pathname)
+  ? `/${alternateLocale}/html/`
+  : homePath[alternateLocale];
+
+/* ---------------------------------------------------------------- */
+/* Shared class strings                                              */
+/* ---------------------------------------------------------------- */
+const focusRing =
+  "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--focus)";
+const hiddenInput =
+  "absolute -inset-1.5 m-0 size-6 cursor-pointer appearance-none opacity-0";
+const trafficLight =
+  "relative grid size-3 cursor-pointer place-items-center rounded-full p-0 text-black/45 before:absolute before:-inset-1.5 before:content-['']";
+const socialLink =
+  "grid size-7 place-items-center text-[#25344e] transition-colors duration-150 hover:text-[#a95749] dark:hover:text-[#ff9b82] dark:text-[#e7f1f7]";
+const dockItem =
+  "relative block cursor-pointer p-0 list-none transition-transform duration-[180ms] hover:[transform:translateY(-3px)_rotate(-2deg)] [&::-webkit-details-marker]:hidden";
+const dockIcon =
+  "grid size-[43px] place-items-center rounded-[4px] border border-[rgba(37,52,78,.3)] text-white shadow-[2px_2px_0_rgba(37,52,78,.22)] max-[760px]:size-[35px] max-[760px]:[&_svg]:w-[19px] max-[430px]:size-8";
+const navBase =
+  "relative py-[9px] font-serif text-[13px] after:absolute after:inset-x-0 after:bottom-0 after:m-auto after:h-0.5 after:w-[18px] after:bg-[#ef775b] after:content-[''] [&.is-active]:text-[#202631] dark:[&.is-active]:text-[#ffffff] [&.is-active]:after:opacity-100";
+const nav = [
+  {
+    id: "home",
+    label: copy.home,
+    state: "text-[#5d626c] after:opacity-0 hover:text-[#202631] dark:text-[#b9d0de] dark:hover:text-white",
+  },
+  {
+    id: "work",
+    label: copy.work,
+    state: "text-[#5d626c] after:opacity-0 hover:text-[#202631] dark:text-[#b9d0de] dark:hover:text-white",
+  },
+  {
+    id: "about",
+    label: copy.about,
+    state: "text-[#5d626c] after:opacity-0 hover:text-[#202631] dark:text-[#b9d0de] dark:hover:text-white",
+  },
+  {
+    id: "contact",
+    label: copy.contact,
+    state: "text-[#5d626c] after:opacity-0 hover:text-[#202631] dark:text-[#b9d0de] dark:hover:text-white",
+  },
+];
+---
+
+  <main
+    class="group/desktop relative min-h-screen bg-[radial-gradient(circle_at_18%_14%,rgba(255,255,255,.64),transparent_23%),repeating-linear-gradient(0deg,rgba(33,58,74,.035)_0_1px,transparent_1px_4px),linear-gradient(135deg,#c9d8df_0%,#9eb8c8_48%,#c6d3d7_100%)] text-[14px] text-[#f4f7fb] [--focus:#25344e] [color-scheme:light] dark:[--focus:#ff9b82] dark:[color-scheme:dark] dark:bg-[linear-gradient(135deg,#07131f_0%,#10283a_52%,#07131f_100%)]"
+  >
+    <script is:inline>
+      // Before first paint, so a dark theme doesn't flash light.
+      {
+        let theme = null;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch {}
+        const isDark = theme
+          ? theme === "dark"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.currentScript.parentElement.classList.toggle("dark", isDark);
+      }
+    </script>
+    <!-- Without JavaScript the window can't be dragged or restored, so drop the desktop and
+         leave a normal page that scrolls. -->
+    <noscript>
+      <style is:inline>
+        [data-chrome] {
+          display: none !important;
+        }
+        main > header {
+          justify-content: flex-end;
+        }
+        main > section:has(> article) {
+          display: block;
+          min-height: 0;
+          padding: 0;
+          overflow: visible;
+        }
+        main > section > article {
+          width: auto;
+          height: auto;
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+          overflow: visible;
+        }
+        [data-scroller] {
+          height: auto;
+          overflow: visible;
+        }
+        [data-site-nav] {
+          position: sticky;
+          top: 0;
+          z-index: 10;
+        }
+        [data-scroller] > section {
+          scroll-margin-top: 65px;
+        }
+      </style>
+    </noscript>
+    <!-- Menu bar -->
+    <header
+      class="flex h-[29px] items-center justify-between bg-white/[.46] px-4 text-[12px] text-[#17263a] backdrop-blur-[18px] dark:bg-[#0a1724]/95 dark:text-[#f3f7fb]"
+    >
+      <div data-chrome class="flex items-center gap-[18px] max-[760px]:gap-0">
+        <DotIcon class="max-[760px]:hidden" />
+        <span
+          class="hidden size-5 -rotate-3 place-items-center rounded-[3px] bg-[#b65343] text-[9px] font-bold tracking-[-.05em] text-white max-[760px]:grid"
+          >{me.initials}</span
+        >
+        <strong class="font-bold max-[760px]:hidden">Finder</strong>
+        <span class="max-[760px]:hidden">File</span>
+        <span class="max-[760px]:hidden">Edit</span>
+        <span class="max-[760px]:hidden">View</span>
+        <span class="max-[760px]:hidden">Go</span>
+        <span class="max-[760px]:hidden">Window</span>
+        <span class="max-[760px]:hidden">Help</span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px] max-[760px]:gap-0">
+        <Wifi data-chrome size={14} class="max-[760px]:hidden" />
+        <span data-chrome id="os-clock" class="max-[760px]:hidden"></span>
+        <Search data-chrome size={14} class="max-[760px]:hidden" />
+        <span data-chrome class="font-bold tracking-[2px] max-[760px]:hidden">•••</span>
+        <a href={alternatePath} data-language={alternateLocale} hreflang={alternateLocale} aria-label={alternateLocale === "en" ? "EN, English" : "PT, Português"} class="grid h-[29px] min-w-7 place-items-center font-bold uppercase text-[#8e493e] dark:text-[#ff9b82]">{alternateLocale}</a>
+      </div>
+    </header>
+
+    <section
+      class="relative flex min-h-[calc(100vh_-_29px)] w-full flex-col items-center overflow-hidden px-4 pt-5 max-[760px]:pt-5"
+    >
+      <!-- Browser window -->
+      <article
+        aria-label="Portfolio website"
+        class:list={[
+          "relative z-[5] mx-auto h-[min(820px,calc(100vh_-_130px))] w-[min(1440px,calc(100vw_-_32px))] max-w-[1165px] overflow-hidden rounded-lg border border-[rgba(49,71,83,.38)] bg-white text-[#202631] shadow-[10px_12px_0_rgba(45,70,82,.12),0_24px_55px_rgba(45,76,104,.25)] [translate:var(--window-x,0px)_var(--window-y,0px)] dark:border-[#7895a8] dark:bg-[#122333] dark:text-[#f3f7fb] dark:shadow-[10px_12px_0_rgba(0,0,0,.45),0_24px_55px_rgba(0,0,0,.5)] max-[760px]:h-[calc(100vh_-_128px)]",
+          // maximized (#win-max is checked)
+          "group-has-[#win-max:checked]/desktop:fixed group-has-[#win-max:checked]/desktop:inset-x-0 group-has-[#win-max:checked]/desktop:top-[29px] group-has-[#win-max:checked]/desktop:bottom-0 group-has-[#win-max:checked]/desktop:z-20 group-has-[#win-max:checked]/desktop:m-0 group-has-[#win-max:checked]/desktop:h-auto group-has-[#win-max:checked]/desktop:w-auto group-has-[#win-max:checked]/desktop:max-w-none group-has-[#win-max:checked]/desktop:rounded-none",
+          // minimized (#win-min is checked)
+          "group-has-[#win-min:checked]/desktop:pointer-events-none group-has-[#win-min:checked]/desktop:origin-bottom group-has-[#win-min:checked]/desktop:opacity-0 group-has-[#win-min:checked]/desktop:[transform:translateY(calc(100vh_-_130px))_scale(.15)] group-has-[#win-min:checked]/desktop:[transition:transform_.35s_ease,opacity_.25s_ease]",
+        ]}
+      >
+        <!-- Title bar -->
+        <div
+          data-drag-handle
+          data-chrome
+          class="flex h-[37px] items-center gap-[17px] border-b border-[#aebbc1] bg-[#d9e0e3] px-[13px] dark:border-[#547187] dark:bg-[#20394d]"
+        >
+          <div class="flex gap-3">
+            <!-- Closing minimizes too: the dock brings the window back. -->
+            <label for="win-min" class={`${trafficLight} bg-[#ff625b]`}>
+              <X size={10} />
+            </label>
+            <label class={`${trafficLight} bg-[#ffc14c] ${focusRing}`}>
+              <input
+                type="radio"
+                name="win"
+                id="win-min"
+                aria-label="Minimize window"
+                class={hiddenInput}
+              />
+              <Minus size={10} />
+            </label>
+            <label class={`${trafficLight} bg-[#2dcf63] ${focusRing}`}>
+              <input
+                type="checkbox"
+                id="win-max"
+                aria-label="Maximize window"
+                class={hiddenInput}
+              />
+              <Maximize2 size={9} />
+            </label>
+          </div>
+          <div
+            class="flex h-[27px] max-w-[350px] min-w-[250px] items-center gap-2 rounded-t-[7px] bg-white px-2.5 text-[11px] text-[#4a4e58] dark:bg-[#102131] dark:text-[#dceaf3] max-[430px]:min-w-[180px]"
+          >
+            <span class="flex-1 truncate">{me.name} | {copy.role}</span>
+            <X size={12} />
+          </div>
+          <Plus size={15} class="text-[#969da8]" />
+        </div>
+
+        <!-- Toolbar -->
+        <div
+          data-chrome
+          class="flex h-[38px] items-center gap-4 border-b border-[#bdc6c7] bg-[#f0f1ed] px-[15px] text-[#777e89] dark:border-[#547187] dark:bg-[#172d3f] dark:text-[#c6d9e6] max-[760px]:gap-2.5"
+        >
+          <ArrowLeft size={16} />
+          <ArrowRight size={16} class="opacity-[.26]" />
+          <div
+            class="m-auto flex h-[25px] max-w-[560px] flex-1 items-center gap-2 rounded-[7px] bg-[#e9ebef] px-3 text-[11px] text-[#525b68] dark:bg-[#0d1d2b] dark:text-[#c6d9e6]"
+          >
+            <Search size={13} />
+            <span class="flex-1">{me.domain}</span>
+          </div>
+        </div>
+
+        <!-- Site nav -->
+        <nav
+          aria-label="Site"
+          data-site-nav
+          class="relative flex h-[65px] items-center bg-[#f8f5ec] px-[38px] dark:bg-[#102131] dark:text-[#f3f7fb] max-[760px]:px-[17px]"
+        >
+          <a href="#home" class="flex items-center gap-2.5 p-0 max-[374px]:hidden">
+            <span
+              class="grid size-[29px] -rotate-3 place-items-center rounded-[4px] bg-[#b65343] text-[11px] font-bold tracking-[-.05em] text-white"
+              >{me.initials}</span
+            >
+            <small
+              class="font-serif text-[13px] font-bold text-[#232a34] dark:text-[#f3f7fb] max-[760px]:hidden"
+              >{me.name}</small
+            >
+          </a>
+          <div
+            class="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 gap-[27px] max-[760px]:static max-[760px]:ml-auto max-[760px]:translate-x-0 max-[760px]:translate-y-0 max-[760px]:gap-3.5 max-[430px]:gap-[9px] max-[374px]:ml-0"
+          >
+            {
+              nav.map((item) => (
+                <a
+                  href={`#${item.id}`}
+                  data-section={item.id}
+                  class:list={[navBase, item.state]}
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+          </div>
+          <div
+            role="group"
+            aria-label="Social links"
+            class="mr-3.5 ml-auto flex items-center gap-1 max-[760px]:mr-0 max-[760px]:ml-1.5 max-[760px]:gap-0 [&_svg]:size-[18px] max-[760px]:[&_svg]:size-4"
+          >
+            <a
+              href={me.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              class={socialLink}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"
+                ><path
+                  fill="currentColor"
+                  d="M5.2 8.4H1.6V20h3.6V8.4ZM3.4 3A2.1 2.1 0 1 0 3.4 7.2 2.1 2.1 0 0 0 3.4 3ZM22.4 13.3c0-3.5-1.9-5.2-4.5-5.2-2.1 0-3 1.2-3.5 2v-1.7h-3.6V20h3.6v-5.8c0-1.5.3-3 2.1-3 1.7 0 1.7 1.7 1.7 3.1V20h3.6v-6.7Z"
+                ></path></svg
+              >
+            </a>
+            <a href={`mailto:${me.email}`} target="_blank" rel="noreferrer" aria-label="Email" class={socialLink}
+              ><Mail size={14} /></a
+            >
+            <a
+              href={me.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              class={socialLink}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"
+                ><path
+                  fill="currentColor"
+                  d="M12 2.5a9.7 9.7 0 0 0-3.1 18.9c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 0 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.8 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.5.1 2.7.6.7 1 1.6 1 2.7 0 3.7-2.3 4.6-4.5 4.8.3.3.6.9.6 1.8v2.7c0 .3.2.6.7.5A9.7 9.7 0 0 0 12 2.5Z"
+                ></path></svg
+              >
+            </a>
+          </div>
+        </nav>
+
+        <!-- Scrolling page content -->
+        <div
+          data-scroller
+          class="h-[calc(100%_-_140px)] motion-safe:scroll-smooth overflow-y-auto overscroll-contain bg-white [scrollbar-color:#9b8e7a_#eee9df] [scrollbar-width:thin] dark:bg-[#0d1c29] dark:[scrollbar-color:#5c829b_#102536] [&::-webkit-scrollbar]:w-[11px] [&::-webkit-scrollbar-thumb]:rounded-lg [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-[#eee9df] [&::-webkit-scrollbar-thumb]:bg-[#a99b87] [&::-webkit-scrollbar-track]:bg-[#eee9df] dark:[&::-webkit-scrollbar-thumb]:border-[#102536] dark:[&::-webkit-scrollbar-thumb]:bg-[#5c829b] dark:[&::-webkit-scrollbar-track]:bg-[#102536]"
+        >
+          <HomeSection copy={copy} me={me} />
+
+          <ExperienceSection copy={copy} roles={experience[locale]} />
+
+          <WorkSection copy={copy} projects={projects[locale]} reposUrl={`${me.github}?tab=repositories`} />
+
+          <AboutSection copy={copy} image={me.image} />
+
+          <ContactSection copy={copy} />
+        </div>
+      </article>
+
+      <!-- Desktop file: opens the read_me popover -->
+      <button
+        type="button"
+        data-chrome
+        popovertarget="readme"
+        class="absolute top-14 right-6 z-[3] m-0 grid cursor-pointer justify-items-center gap-[7px] p-0 text-[11px] text-[#17263a] dark:text-[#dceaf3]"
+      >
+        <span
+          class="grid h-[38px] w-[46px] place-items-center rounded-[4px] border border-[#25344e] bg-[#fffdf7] text-[#25344e]"
+        >
+          <FileText size={24} />
+        </span>
+        <span>read_me.txt</span>
+      </button>
+    </section>
+
+    <!-- Dock -->
+    <nav
+      aria-label="Dock"
+      data-chrome
+      class="fixed bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-end gap-1.5 rounded-[7px] border-2 border-[#25344e] bg-[#f2eee5e8] px-3 pt-2 pb-[9px] shadow-[5px_5px_0_rgba(37,52,78,.28)] backdrop-blur-[18px] dark:border-[#7895a8] dark:bg-[#102536]/95 dark:shadow-[5px_5px_0_rgba(0,0,0,.5)] max-[760px]:max-w-[calc(100vw_-_16px)]"
+    >
+      <!-- Website: restores the minimized window -->
+      <label title="Website" class={`${dockItem} ${focusRing}`}>
+        <input
+          type="checkbox"
+          id="win-open"
+          checked
+          aria-label="Show website"
+          class={hiddenInput}
+        />
+        <span
+          class={`${dockIcon} bg-[linear-gradient(135deg,#ef775b_0_35%,#25344e_35%_68%,#dce4df_68%)]`}
+        >
+          <Earth size={25} />
+        </span>
+      </label>
+      <!-- Settings: <details> gives the open/close toggle without JS -->
+      <details class="relative">
+        <summary title="Settings" class={dockItem}>
+          <span class={`${dockIcon} bg-[linear-gradient(#b8c1cc,#687584)]`}>
+            <Settings size={23} />
+          </span>
+        </summary>
+        <div
+          role="dialog"
+          aria-label="Display settings"
+          class="absolute -right-3 bottom-[49px] flex min-w-[178px] flex-col gap-2.5 rounded-[4px] border border-[#25344e] bg-[#fffdf7] p-[13px] text-left text-[11px] text-[#25344e] shadow-[4px_4px_0_#25344e] dark:border-[#7895a8] dark:bg-[#172f42] dark:text-[#f3f7fb] dark:shadow-[4px_4px_0_#050b10]"
+        >
+          <strong class="font-serif text-[13px] font-bold">{copy.display}</strong>
+          <label class="flex items-center gap-2 whitespace-nowrap">
+            <input type="checkbox" id="dark" class="accent-[#ef775b]" /> {copy.darkMode}
+          </label>
+        </div>
+      </details>
+    </nav>
+
+    <!-- read_me.txt window (native popover: Esc / click outside / Close button) -->
+    <section
+      id="readme"
+      popover
+      role="dialog"
+      aria-labelledby="readme-title"
+      class="m-auto h-fit w-[min(560px,calc(100%_-_48px))] -rotate-[.35deg] overflow-hidden border border-[#25344e] bg-[#f8f5ec] p-0 text-[#25344e] shadow-[8px_8px_0_#25344e,0_18px_35px_rgba(37,52,78,.18)] backdrop:bg-[rgba(29,45,58,.28)] dark:border-[#7895a8] dark:bg-[#172f42] dark:text-[#f3f7fb] dark:shadow-[8px_8px_0_#050b10,0_18px_35px_rgba(0,0,0,.55)] max-[760px]:w-[min(560px,calc(100%_-_24px))]"
+    >
+      <header
+        class="flex h-[38px] items-center gap-[18px] border-b border-[#aebbc1] bg-[#d9e0e3] px-3 font-serif text-[12px] dark:border-[#547187] dark:bg-[#20394d] dark:text-[#f3f7fb]"
+      >
+        <div class="flex gap-3">
+          <button
+            type="button"
+            popovertarget="readme"
+            popovertargetaction="hide"
+            aria-label="Close read me"
+            class={`${trafficLight} bg-[#ff625b]`}
+          >
+            <X size={10} />
+          </button>
+          <span class="size-3 rounded-full bg-[#ffc14c]"></span>
+          <span class="size-3 rounded-full bg-[#2dcf63]"></span>
+        </div>
+        <strong id="readme-title">read_me.txt</strong>
+      </header>
+      <textarea
+        aria-label="Read me notes"
+        class="block min-h-[275px] w-full resize-none bg-[#fffdf7] p-6 font-serif text-[15px] leading-[1.75] text-[#3c4a53] -outline-offset-4 dark:bg-[#0d1d2b] dark:text-[#e7f1f7] max-[760px]:min-h-[240px] max-[760px]:px-[18px] max-[760px]:py-[17px]"
+        >{copy.readme}</textarea
+      >
+      <footer
+        class="flex items-center justify-between border-t border-[#d2cabc] px-3.5 py-3 text-[11px] dark:border-[#547187]"
+      >
+        <button
+          type="button"
+          popovertarget="readme"
+          popovertargetaction="hide"
+          class="cursor-pointer rounded-[2px] border border-[#25344e] bg-[#ef775b] px-[13px] py-1.5 text-[11px] text-[#25344e]"
+        >
+          {copy.close}
+        </button>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    const desktop = document.querySelector("main");
+    const darkToggle = document.querySelector("#dark");
+
+    if (desktop instanceof HTMLElement && darkToggle instanceof HTMLInputElement) {
+      darkToggle.checked = desktop.classList.contains("dark");
+      darkToggle.addEventListener("change", () => {
+        desktop.classList.toggle("dark", darkToggle.checked);
+        try {
+          localStorage.setItem("theme", darkToggle.checked ? "dark" : "light");
+        } catch {}
+      });
+    }
+
+    // Remembered so "/" opens in the language the visitor picked.
+    const languageLink = document.querySelector("a[data-language]");
+    languageLink?.addEventListener("click", () => {
+      try {
+        localStorage.setItem(
+          "lang",
+          languageLink.getAttribute("data-language") ?? "en",
+        );
+      } catch {}
+    });
+
+    const clockElement = document.querySelector("#os-clock");
+
+    if (clockElement instanceof HTMLElement) {
+      const updateClock = () => {
+        clockElement.textContent = new Intl.DateTimeFormat(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        }).format(new Date());
+      };
+
+      updateClock();
+      window.setInterval(updateClock, 30_000);
+    }
+
+    const contentScroller = document.querySelector("[data-scroller]");
+
+    if (contentScroller instanceof HTMLElement) {
+      const navLinks = [...document.querySelectorAll("a[data-section]")];
+      const sections = navLinks
+        .map((link) =>
+          document.getElementById(link.getAttribute("data-section") ?? ""),
+        )
+        .filter(
+          (section): section is HTMLElement => section instanceof HTMLElement,
+        );
+      const getSectionTop = (section: HTMLElement) =>
+        section.offsetTop - contentScroller.offsetTop;
+
+      const updateActiveSection = () => {
+        // The last section is too short to reach the top of the scroller.
+        const atEnd =
+          contentScroller.scrollTop + contentScroller.clientHeight >=
+          contentScroller.scrollHeight - 2;
+        const activeSection = atEnd ? sections.at(-1) : sections.reduce((current, section) => {
+          return getSectionTop(section) <= contentScroller.scrollTop + 80
+            ? section
+            : current;
+        });
+
+        navLinks.forEach((link) => {
+          const isActive =
+            link.getAttribute("data-section") === activeSection?.id;
+          link.classList.toggle("is-active", isActive);
+          if (isActive) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+      };
+
+      contentScroller.addEventListener("scroll", updateActiveSection, {
+        passive: true,
+      });
+      updateActiveSection();
+
+      document.querySelectorAll("a[href^='#']").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          const targetId = link.getAttribute("href")?.slice(1);
+          const target = targetId
+            ? document.getElementById(targetId)
+            : undefined;
+
+          if (!target) return;
+
+          event.preventDefault();
+          history.pushState(null, "", `#${targetId}`);
+          contentScroller.scrollTo({
+            top: getSectionTop(target),
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+          });
+          updateActiveSection();
+        });
+      });
+
+      window.addEventListener("popstate", updateActiveSection);
+      window.addEventListener("resize", updateActiveSection);
+    }
+
+    const contactForm = document.querySelector("#contact-form");
+    const contactStatus = document.querySelector("#contact-status");
+    const successMessage = contactForm?.getAttribute("data-success") ?? "";
+    const errorMessage = contactForm?.getAttribute("data-error") ?? "";
+    contactForm?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!(contactForm instanceof HTMLFormElement) || !(contactStatus instanceof HTMLElement)) return;
+      const submitButton = contactForm.querySelector("button");
+      if (submitButton) submitButton.disabled = true;
+      contactStatus.textContent = contactForm.dataset.sending ?? "";
+      try {
+        const response = await fetch(contactForm.action, {
+          method: "POST",
+          body: new FormData(contactForm),
+          headers: { Accept: "application/json" },
+        });
+        contactStatus.textContent = response.ok ? successMessage : errorMessage;
+        if (response.ok) contactForm.reset();
+      } catch {
+        contactStatus.textContent = errorMessage;
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+        contactStatus.scrollIntoView({ block: "nearest" });
+      }
+    });
+
+    const windowElement = document.querySelector(
+      "[aria-label='Portfolio website']",
+    );
+    const dragHandle = windowElement?.querySelector("[data-drag-handle]");
+    const maximizeToggle = document.querySelector("#win-max");
+    const minimizeToggle = document.querySelector("#win-min");
+    const openToggle = document.querySelector("#win-open");
+    const maximizeInput =
+      maximizeToggle instanceof HTMLInputElement ? maximizeToggle : null;
+    const isMaximized = () => maximizeInput?.checked === true;
+
+    if (maximizeInput && window.matchMedia("(max-width: 799px)").matches) {
+      maximizeInput.checked = true;
+    }
+
+    if (minimizeToggle instanceof HTMLInputElement && openToggle instanceof HTMLInputElement) {
+      openToggle.addEventListener("click", (event) => {
+        event.preventDefault();
+        const shouldMinimize = !minimizeToggle.checked;
+        minimizeToggle.checked = shouldMinimize;
+        openToggle.checked = !shouldMinimize;
+      });
+      minimizeToggle.addEventListener("change", () => {
+        openToggle.checked = !minimizeToggle.checked;
+      });
+    }
+
+    if (
+      windowElement instanceof HTMLElement &&
+      dragHandle instanceof HTMLElement
+    ) {
+      let startX = 0;
+      let startY = 0;
+      let offsetX = 0;
+      let offsetY = 0;
+      let baseTop = 0;
+
+      dragHandle.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || isMaximized()) return;
+        if (
+          event.target instanceof Element &&
+          event.target.closest("a, button, input, label")
+        )
+          return;
+
+        startX = event.clientX;
+        startY = event.clientY;
+        baseTop = windowElement.getBoundingClientRect().top - offsetY;
+        dragHandle.setPointerCapture(event.pointerId);
+        dragHandle.dataset.dragging = "true";
+      });
+
+      dragHandle.addEventListener("pointermove", (event) => {
+        if (!dragHandle.hasPointerCapture(event.pointerId)) return;
+
+        offsetX += event.clientX - startX;
+        offsetY = Math.max(29 - baseTop, offsetY + event.clientY - startY);
+        startX = event.clientX;
+        startY = event.clientY;
+        windowElement.style.setProperty("--window-x", `${offsetX}px`);
+        windowElement.style.setProperty("--window-y", `${offsetY}px`);
+      });
+
+      const stopDragging = (event: PointerEvent) => {
+        if (!dragHandle.hasPointerCapture(event.pointerId)) return;
+        dragHandle.releasePointerCapture(event.pointerId);
+        delete dragHandle.dataset.dragging;
+      };
+
+      dragHandle.addEventListener("pointerup", stopDragging);
+      dragHandle.addEventListener("pointercancel", stopDragging);
+
+      maximizeInput?.addEventListener("change", () => {
+        if (!isMaximized()) return;
+        offsetX = 0;
+        offsetY = 0;
+        windowElement.style.setProperty("--window-x", "0px");
+        windowElement.style.setProperty("--window-y", "0px");
+      });
+    }
+  </script>
