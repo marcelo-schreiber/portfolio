@@ -6,14 +6,14 @@ interface Props {
 }
 
 const { copy, me } = Astro.props;
-const emphasis = "font-serif font-normal italic tracking-[-.04em] text-[#a95749] dark:text-[#ff9b82]";
+const emphasis = "font-normal italic tracking-[-.04em] text-[#a95749] dark:text-[#ff9b82]";
 ---
 
 <section
   id="home"
   class="relative isolate min-h-102.5 overflow-hidden border-b border-[#d9d2c6] bg-[#f8f5ec] px-[10%] pt-17.5 pb-12.5 text-[#202631] dark:border-[#34566d] dark:bg-[#152b3d] dark:text-[#f3f7fb] backface-hidden transform-[translateZ(0)] after:absolute after:top-11.25 after:right-[9%] after:size-50 after:rounded-full after:bg-[radial-gradient(circle_at_36%_30%,#f9dfb2_0_8%,#ecaa78_9%_28%,#ba6d65_29%_47%,#555777_48%_62%,#343f65_63%)] after:opacity-40 after:saturate-[.8] after:content-[''] max-[760px]:min-h-115 max-[760px]:px-6 max-[760px]:pt-13 max-[760px]:pb-25 max-[760px]:after:top-auto max-[760px]:after:bottom-6 max-[760px]:after:-right-5 max-[760px]:after:size-24"
 >
-  <h1 class="relative z-1 max-w-150 font-serif text-[clamp(40px,5.2vw,68px)] leading-[.98] font-semibold tracking-[-.04em] text-[#202631] dark:text-[#f3f7fb] max-[430px]:text-[44px]">
+  <h1 class="relative z-1 max-w-150 text-[clamp(40px,5.2vw,68px)] leading-[.98] font-semibold tracking-[-.04em] text-[#202631] dark:text-[#f3f7fb] max-[430px]:text-[44px]">
     {copy.intro}<br /><em class={emphasis}>{copy.introAccent}</em>
   </h1>
   <p class="mt-5 relative z-1 max-w-87.5 text-[18px] leading-[1.65] text-[#5d626c] dark:text-[#c5d9e6]">{copy.introBody}</p>
