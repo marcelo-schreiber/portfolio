@@ -43,6 +43,10 @@ type GLTFResult = GLTF & {
   };
 };
 
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
+
 type ModelProps = JSX.IntrinsicElements["group"] & {
   onLidOpened?: () => void;
 };
@@ -64,6 +68,7 @@ export default function Model(props: ModelProps) {
       tension: 170,
       friction: 50,
     },
+    immediate: prefersReducedMotion,
     onChange: ({ value }) => {
       if (!hasOpenedLid.current && value.rotation <= 1.45) {
         hasOpenedLid.current = true;

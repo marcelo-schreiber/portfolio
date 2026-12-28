@@ -3,6 +3,8 @@ import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
+  // The apex domain redirects here.
+  site: "https://www.marcelo-schreiber.com",
   i18n: {
     locales: ["en", "pt"],
     defaultLocale: "en",

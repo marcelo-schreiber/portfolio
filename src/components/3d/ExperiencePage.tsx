@@ -1,28 +1,52 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import {
+  Component,
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import LoadingScreen from "./LoadingScreen";
+import type { Locale } from "../../data/portfolio";
 
 const MyCanvas = lazy(() => import("./Canvas"));
-const LevaPanel = lazy(async () => {
-  const { Leva } = await import("leva");
-  return { default: Leva };
-});
 
-export default function ExperiencePage() {
-  const [isDebug, setIsDebug] = useState(false);
+/** If the scene breaks, uncover the plain site that is already on the page. */
+class PlainSiteFallback extends Component<{ children: ReactNode }> {
+  state = { hasFailed: false };
+
+  static getDerivedStateFromError() {
+    return { hasFailed: true };
+  }
+
+  componentDidCatch() {
+    document.documentElement.classList.remove("scene");
+    // The plain site measured itself while hidden.
+    window.dispatchEvent(new Event("resize"));
+  }
+
+  render() {
+    return this.state.hasFailed ? null : this.props.children;
+  }
+}
+
+interface Props {
+  locale: Locale;
+  loadingLabel: string;
+  zoomOutLabel: string;
+}
+
+export default function ExperiencePage({
+  locale,
+  loadingLabel,
+  zoomOutLabel,
+}: Props) {
   const [isCanvasReady, setIsCanvasReady] = useState(false);
 
   useEffect(() => {
-    const updateDebugState = () => {
-      const debugEnabled = window.location.hash === "#debug";
-      setIsDebug(debugEnabled);
-    };
+    // Set before first paint by ScenePage.astro, when this browser can run the scene.
+    if (!document.documentElement.classList.contains("scene")) return;
 
-    updateDebugState();
-    window.addEventListener("hashchange", updateDebugState);
-    return () => window.removeEventListener("hashchange", updateDebugState);
-  }, []);
-
-  useEffect(() => {
     const loadCanvas = () => setIsCanvasReady(true);
 
     if ("requestIdleCallback" in window) {
@@ -34,16 +58,13 @@ export default function ExperiencePage() {
     return () => clearTimeout(timeoutId);
   }, []);
 
+  if (!isCanvasReady) return null;
+
   return (
-    <>
-      {isCanvasReady && (
-        <Suspense fallback={<LoadingScreen />}>
-          <MyCanvas />
-        </Suspense>
-      )}
-      <Suspense fallback={null}>
-        <LevaPanel hidden={!isDebug} />
+    <PlainSiteFallback>
+      <Suspense fallback={<LoadingScreen label={loadingLabel} />}>
+        <MyCanvas locale={locale} zoomOutLabel={zoomOutLabel} />
       </Suspense>
-    </>
+    </PlainSiteFallback>
   );
 }

@@ -15,7 +15,7 @@ export function useHash(hash: string) {
     return () => {
       window.removeEventListener("hashchange", handleHashChange);
     };
-  }, []);
+  }, [hash]);
 
   return isDebug;
-} 
+}

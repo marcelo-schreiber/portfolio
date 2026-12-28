@@ -1,0 +1,27 @@
+---
+import { me, type Copy, type Role } from "../data/portfolio";
+interface Props {
+  copy: Copy;
+  roles: Role[];
+}
+
+const { copy, roles } = Astro.props;
+---
+
+<section id="work" class="border-b border-[#d9d2c6] bg-[#f8f5ec] px-[10%] py-15 text-[#222833] dark:border-[#34566d] dark:bg-[#152b3d] dark:text-[#f3f7fb] max-[760px]:px-6 max-[760px]:py-11.25">
+  <div class="mb-6 flex items-baseline justify-between gap-x-5 gap-y-1 max-[430px]:flex-col">
+    <h2 class="font-serif text-[29px] tracking-tighter">{copy.experienceHeading}</h2>
+    <a href={copy.cvPath} target="_blank" class="shrink-0 py-1 text-[14px] text-[#555d6b] underline decoration-[#a95749] underline-offset-[3px] hover:text-[#202631] dark:text-[#c5d9e6] dark:decoration-[#ff9b82] dark:hover:text-white">{copy.cv}</a>
+  </div>
+  {roles.map(({ title, period, results }) => (
+    <article class="grid grid-cols-[1fr_2fr] gap-x-7 gap-y-3 border-t border-[#d9d2c6] py-6 last:pb-0 dark:border-[#34566d] max-[760px]:grid-cols-1">
+      <div>
+        <h3 class="font-serif text-[18px] leading-tight">{title}</h3>
+        <p class="mt-1 text-[14px] text-[#5d626c] dark:text-[#b9d0de]">{me.company.name}<br />{period}</p>
+      </div>
+      <ul class="grid list-disc gap-2 pl-4.5 text-[15px] leading-[1.6] text-[#434a56] marker:text-[#a95749] dark:text-[#d5e6f0] dark:marker:text-[#ff9b82]">
+        {results.map((result) => <li>{result}</li>)}
+      </ul>
+    </article>
+  ))}
+</section>

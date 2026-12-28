@@ -1,57 +1,55 @@
 ---
 import "../assets/main.css";
+import { copy, homePath, me, type Locale } from "../data/portfolio";
 
 interface Props {
-  title: string;
+  locale: Locale;
 }
 
-const { title } = Astro.props;
-const locale = Astro.currentLocale ?? "en";
+const { locale } = Astro.props;
+const { role, description, previewAlt } = copy[locale];
 
-const siteDescription =
-  "I'm a Full-stack developer at Vidya Technology in Curitiba, Brazil, and I'm finishing my Computer Science degree at UFPR. If you think I can lend a hand, get in touch!";
-const siteTitle = "Marcelo Schreiber | Portfolio";
-const siteURL = "https://marcelo-schreiber.com";
+const title = `${me.name} | ${role}`;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+// The 3D page and the plain page have the same content, so both name one address.
+const canonical = absolute(homePath[locale]);
+const previewImage = absolute("/og.jpg");
 ---
 
 <!doctype html>
-<html lang={locale} class="bg-[#b6c8d6]">
+<html lang={locale === "pt" ? "pt-BR" : "en"} class="bg-[#b6c8d6]">
   <head>
     <meta charset="UTF-8" />
-    <meta name="description" content={siteDescription} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={absolute(homePath.en)} />
+    <link rel="alternate" hreflang="pt" href={absolute(homePath.pt)} />
+    <link rel="alternate" hreflang="x-default" href={absolute(homePath.en)} />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="white" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="black" media="(prefers-color-scheme: dark)" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="canonical" href="https://marcelo-schreiber.netlify.app/" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
 
-    <!--OG tags -->
-    <meta property="og:title" content={siteTitle} />
+    <!-- What LinkedIn, WhatsApp and X show for a shared link -->
+    <meta property="og:title" content={title} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={siteURL} />
-    <meta property="og:description" content={siteDescription} />
-    <meta property="og:site_name" content={siteTitle} />
-
-    <!--Twitter -->
+    <meta property="og:url" content={canonical} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={me.name} />
+    <meta property="og:locale" content={locale === "pt" ? "pt_BR" : "en_US"} />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={previewAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="" />
-    <meta name="twitter:title" content={siteTitle} />
-    <meta name="twitter:description" content={siteDescription} />
-    <meta name="twitter:image" content="" />
-
-    <!-- Tailwind v4 reads these to build `font-sans` / `font-serif` -->
-    <style is:global>
-      :root {
-        --font-sans: Arial, Helvetica, sans-serif;
-        --font-serif: Georgia, "Times New Roman", serif;
-      }
-    </style>
+    <slot name="head" />
   </head>
   <body class="m-0 min-w-[320px]">
     <slot />

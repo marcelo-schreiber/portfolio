@@ -61,6 +61,7 @@ export default {
         "Segoe UI Symbol",
         "Noto Color Emoji",
       ],
+      serif: ["Georgia", "Times New Roman", "serif"],
     },
     keyframes: {
       "skew-scroll": {

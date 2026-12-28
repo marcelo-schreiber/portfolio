@@ -11,7 +11,7 @@ This is a portfolio website built with Astro, TypeScript, React, React Three Fib
 * [Demo](#demo)
 * [Built with](#built-with)
 * [Installation](#installation)
-* [License](https://github.com/leabs/shadowstack-portfolio/blob/main/LICENSE)
+* [License](./LICENSE)
 
 ## Demo
 
@@ -29,7 +29,7 @@ Here is a working live demo:  <https://marcelo-schreiber.com>
 
 1 Requirements
 
-* [Node.js](https://nodejs.org/en/)
+* [Node.js](https://nodejs.org/en/) 26 (LTS). The exact version is in `.tool-versions`, which mise and asdf read.
 * [pnpm](https://pnpm.io/)
 
 2.1 Clone the repository
@@ -48,4 +48,21 @@ pnpm install
 
 ```bash
 pnpm dev
+```
+
+## Pages
+
+| Address | What it shows |
+| --- | --- |
+| `/` and `/pt/` | The 3D laptop. On phones, without WebGL or without JavaScript, the plain website |
+| `/en/html/` and `/pt/html/` | The plain website, which is also what runs on the laptop's screen |
+
+The text and the projects are in `src/data/portfolio.ts`. Add `#debug` to the address to tweak the 3D scene.
+
+## Tests
+
+```bash
+pnpm check                              # types
+pnpm exec playwright install chromium   # once
+pnpm build && pnpm test                 # the built site, in a real browser
 ```

@@ -1,0 +1,10 @@
+---
+import ScenePage from "../../components/ScenePage.astro";
+import { toLocale } from "../../data/portfolio";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "en" } }, { params: { lang: "pt" } }];
+}
+---
+
+<ScenePage locale={toLocale(Astro.params.lang)} />

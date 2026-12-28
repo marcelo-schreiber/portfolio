@@ -1,0 +1,8 @@
+[build]
+  command = "pnpm check && pnpm build"
+  publish = "dist"
+
+[build.environment]
+  # The same versions as .tool-versions and packageManager in package.json.
+  NODE_VERSION = "26.15.0"
+  PNPM_VERSION = "12.28.0"
